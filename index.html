@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Savage Props</title>
+<meta name="claude:search" content="A walkable 3D showcase of Necro's props for the game Savage DRX, in the browser with nothing to install. You walk round the real prop gallery map in first person, look at any prop to see its name, open it to spin and zoom, browse every prop by type, and change the time of day. Dark page with gold lettering. Also: 3D model viewer, virtual museum, asset gallery.">
+<meta name="description" content="Walk round every Savage Props model in your browser. No game needed.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<style>
+@font-face{font-family:Archivo;src:url(fonts/archivo.woff2) format("woff2");font-display:swap;font-weight:100 900;font-stretch:62% 125%}
+@font-face{font-family:Cinzel;src:url(fonts/cinzel.woff2) format("woff2");font-display:swap;font-weight:400 900}
+@font-face{font-family:"Lilita One";src:url(fonts/lilita-one.woff2) format("woff2");font-display:swap}
+:root{--gold:#e0ab4a;--pale:#f6dfae;--panel:rgba(17,18,22,.9);--line:#3a3e48;--ink:#eceae4;--mute:#a9adb6}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;background:#0b0c0f;color:var(--ink);color-scheme:dark;font:500 16px/1.45 Archivo,"Segoe UI",Arial,sans-serif;-webkit-user-select:none;user-select:none;overscroll-behavior:none}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--panel);border-radius:9px;min-height:44px;padding:0 16px;font-weight:600}
+button:hover{border-color:var(--gold);color:#fff}
+button[aria-pressed=true]{background:#3b2f16;border-color:var(--gold);color:var(--pale)}
+:focus-visible{outline:3px solid var(--pale);outline-offset:2px}
+.gold{background:var(--gold);border-color:var(--gold);color:#17120a;font-weight:800}.gold:hover{background:#f0c069;color:#17120a}
+h1,h2,h3,p{margin:0}h2,h3{font-family:Cinzel,Georgia,serif;font-weight:700;color:var(--pale)}
+kbd{display:inline-block;min-width:26px;padding:1px 7px;border-radius:5px;background:#24262d;border:1px solid #474c58;border-bottom-width:3px;font:600 14px/20px Archivo,sans-serif;text-align:center}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="c" tabindex="0" aria-label="The prop gallery in 3D"></canvas>
+
+<style>
+#start{position:fixed;inset:0;z-index:9;display:grid;place-items:center;padding:20px;text-align:center;background:radial-gradient(ellipse at 50% 42%,rgba(8,9,12,.34),rgba(8,9,12,.86) 72%)}
+#start h1{font:400 clamp(56px,13vw,124px)/.95 "Lilita One",Archivo,sans-serif;color:#fff3d6;text-shadow:0 4px 0 #2a1a0a,0 10px 34px rgba(0,0,0,.75)}
+#start p{max-width:44ch;margin:14px auto 0;font-size:18px;text-wrap:balance;text-shadow:0 1px 8px #000}
+#go{position:relative;overflow:hidden;min-width:min(330px,80vw);min-height:62px;margin:26px 0 22px;font-size:22px;border-radius:12px;box-shadow:inset 0 -5px 0 rgba(0,0,0,.25),0 10px 30px rgba(0,0,0,.5)}
+#go:disabled{cursor:progress;background:#2a2b30;border-color:#4a4d55;color:#fff}
+#bar{position:absolute;inset:0 auto 0 0;width:0;background:#7a5b22}#go span{position:relative}
+#keys{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 20px;font-size:15px;color:#dedcd5}
+#by{margin-top:22px!important;font-size:15px!important;color:#c9c6bd}
+</style>
+<section id="start">
+  <div>
+    <h1>Savage Props</h1>
+    <p>Walk round the prop gallery in your browser. No game, no download.</p>
+    <button id="go" class="gold" disabled><i id="bar"></i><span id="gol">Loading</span></button>
+    <div id="keys" class="desk"><span><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> walk</span><span>Mouse to look</span><span><kbd>Shift</kbd> run</span><span><kbd>Space</kbd> jump</span><span><kbd>E</kbd> look closer</span><span><kbd>B</kbd> browse</span></div>
+    <div id="keyst" class="touch" hidden>Left thumb walks, right thumb looks. Tap a prop to look closer.</div>
+    <p id="by">Props by Necro, for Savage DRX</p>
+  </div>
+</section>
+
+<style>
+#top{position:fixed;inset:12px 12px auto;z-index:3;display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;pointer-events:none}#top>*{pointer-events:auto}
+#top h2{margin-right:auto;align-self:center;font:400 26px/1 "Lilita One",Archivo,sans-serif;color:#fff3d6;text-shadow:0 2px 6px #000;pointer-events:none}
+#dot{position:fixed;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fff;box-shadow:0 0 0 1.5px rgba(0,0,0,.55);z-index:2;pointer-events:none}
+#tag{position:fixed;left:50%;bottom:clamp(20px,7vh,64px);transform:translateX(-50%);z-index:3;width:max-content;max-width:92vw;padding:10px 20px 11px;border-radius:11px;background:var(--panel);border:1px solid var(--gold);text-align:center;box-shadow:0 8px 26px rgba(0,0,0,.45)}
+#tag b{display:block;font:700 21px/1.2 Cinzel,Georgia,serif;color:var(--pale)}#tag span{font-size:15px;color:#d8d6cf}
+#note{position:fixed;left:50%;top:76px;transform:translateX(-50%);z-index:3;padding:9px 16px;border-radius:9px;background:var(--panel);font-size:15px;width:max-content;max-width:92vw;text-align:center;pointer-events:none}
+#stick{position:fixed;left:26px;bottom:30px;width:124px;height:124px;border-radius:50%;z-index:3;background:rgba(12,13,17,.34);border:2px solid rgba(255,255,255,.4);touch-action:none}#stick i{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px;border-radius:50%;background:rgba(255,255,255,.75)}
+#jump{position:fixed;right:26px;bottom:52px;width:76px;height:76px;border-radius:50%;z-index:3;background:rgba(12,13,17,.5);border:2px solid rgba(255,255,255,.4)}
+body.touching #tag{bottom:190px}
+#set{position:fixed;right:12px;top:64px;z-index:6;width:min(320px,calc(100vw - 24px));padding:18px;border-radius:13px;background:#15161b;border:1px solid var(--line);box-shadow:0 18px 50px rgba(0,0,0,.6)}
+#set h3{font-size:17px;margin:0 0 8px}#set h3+div{display:flex;gap:6px;margin-bottom:18px}#set h3+div button{flex:1;padding:0 6px}#set input{width:100%;accent-color:var(--gold);height:30px}
+@media (max-width:620px){#top h2{display:none}#top{justify-content:center;gap:6px}#top button{padding:0 9px;font-size:15px}#note{top:120px}#set{top:118px}}
+</style>
+<div id="hud" hidden>
+  <div id="top"><h2>Savage Props</h2><button id="b-browse">Browse props</button><button id="b-time">Time: Day</button><button id="b-fly" aria-pressed="false">Fly</button><button id="b-set">Settings</button></div>
+  <i id="dot"></i>
+  <div id="tag" hidden><b></b><span></span></div>
+  <div id="note" hidden></div>
+  <div id="stick" class="touch" hidden><i></i></div><button id="jump" class="touch" hidden>Jump</button>
+  <div id="set" hidden>
+    <h3>Detail</h3><div id="q"><button data-q="auto">Auto</button><button data-q="low">Faster</button><button data-q="high">Sharper</button></div>
+    <h3>Look speed</h3><div><input id="sens" type="range" min="0.3" max="2.5" step="0.1" aria-label="Look speed"></div>
+    <h3>Screen</h3><div style="margin:0"><button id="full">Full screen</button></div>
+  </div>
+</div>
+
+<style>
+#browse{position:fixed;inset:0;z-index:7;display:grid;grid-template:auto minmax(0,1fr)/220px minmax(0,1fr);background:rgba(11,12,15,.96)}
+#browse header{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:14px 20px;border-bottom:1px solid var(--line)}
+#browse header h2{font-size:26px;margin-right:auto}#find{height:44px;width:min(280px,100%);padding:0 14px;border-radius:9px;background:#1b1d23;border:1px solid var(--line);font-size:16px;-webkit-user-select:text;user-select:text}
+#cats{overflow-y:auto;padding:12px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:4px}#cats button{flex:none;text-align:left;background:none;border-color:transparent;padding:0 12px;min-height:42px;display:flex;justify-content:space-between;align-items:center}#cats button[aria-pressed=true]{background:#2b2517;border-color:var(--gold)}#cats small{color:var(--mute);font-size:14px}
+#grid{overflow-y:auto;padding:16px 20px 30px;display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:12px;align-content:start;grid-auto-rows:max-content}
+#grid button{padding:0 0 9px;background:#191b21;min-height:0;overflow:hidden;font-size:14px;line-height:1.25}#grid i{display:block;aspect-ratio:1;background-image:url(tex/thumbs.webp);background-size:1600% auto;margin-bottom:8px}
+#grid p{grid-column:1/-1;color:var(--mute)}
+@media (max-width:700px){#browse{grid-template:auto auto minmax(0,1fr)/minmax(0,1fr)}#cats{flex-direction:row;border:0;border-bottom:1px solid var(--line);overflow-x:auto;padding:8px 12px}#cats small{margin-left:7px}#grid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));padding:12px}}
+</style>
+<section id="browse" hidden aria-label="Browse props">
+  <header><h2>Every prop</h2><input id="find" type="search" placeholder="Search props" aria-label="Search props" autocomplete="off"><button id="b-close">Back to the gallery</button></header>
+  <nav id="cats"></nav><div id="grid"></div>
+</section>
+
+<style>
+#view{position:fixed;inset:0;z-index:8;pointer-events:none}#view>*{pointer-events:auto}
+#card{position:absolute;left:20px;bottom:20px;width:min(360px,calc(100vw - 40px));padding:18px 20px 20px;border-radius:14px;background:var(--panel);border:1px solid var(--line)}
+#card h2{font-size:25px;line-height:1.15}#card dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 14px;margin:12px 0 16px;font-size:15px}#card dt{color:var(--mute)}#card dd{margin:0;-webkit-user-select:text;user-select:text}
+#card div{display:flex;gap:8px}#card div button{flex:1;padding:0 8px}
+#vx{position:absolute;right:16px;top:16px}#vt{position:absolute;right:16px;top:68px}#vh{position:absolute;right:20px;bottom:22px;font-size:15px;color:#c8c6bf;pointer-events:none}
+@media (max-width:620px){#card{left:12px;right:12px;bottom:12px;width:auto;padding:14px 16px}#card h2{font-size:21px}#card dl{margin:8px 0 12px;font-size:14px}#vh{display:none}}
+</style>
+<section id="view" hidden aria-label="Look closer">
+  <button id="vx">Close</button><button id="vt">Time: Day</button>
+  <div id="card"><h2></h2><dl></dl><div><button id="v-prev" aria-label="Previous prop">Previous</button><button id="v-next" aria-label="Next prop">Next</button><button id="v-go" class="gold">Walk to it</button></div></div>
+  <span id="vh">Drag to spin, scroll to zoom</span>
+</section>
+
+<script src="lib/three.min.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
